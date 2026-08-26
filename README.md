@@ -132,7 +132,7 @@ Here are two completely free/low-cost methods to deploy TravelExplorer online:
    - `DATABASE_URL` = `mysql://<user>:<password>@<host>:<port>/<dbname>`
    *(or individually set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSL=true`)*
 6. Click **Create Web Service**.
-7. Render will build the Docker container and deploy your live URL (e.g. `https://travelexplorer.onrender.com`).
+7. Render will build the Docker container and deploy your live URL (e.g. `https://travel-explorer-id02.onrender.com).
 
 ---
 
@@ -193,3 +193,4 @@ TravelExplorer/
 │       ├── js/theme.js                    # Theme switcher & mobile navigation
 │       └── images/                        # Destination and UI images
 ```
+
