@@ -25,12 +25,15 @@ public class DBConnection {
 
     public static Connection getConnection() throws SQLException {
 
-        // Render DATABASE_URL
+        // Render PostgreSQL connection
         String databaseUrl = getEnv("DATABASE_URL");
 
         if (databaseUrl != null && !databaseUrl.trim().isEmpty()) {
 
+            databaseUrl = databaseUrl.trim();
+
             // Render gives postgres:// or postgresql://
+            // Convert it to JDBC format.
             if (databaseUrl.startsWith("postgres://")) {
                 databaseUrl = databaseUrl.replaceFirst(
                         "^postgres://",
@@ -43,36 +46,17 @@ public class DBConnection {
                 );
             }
 
-            // DATABASE_URL already contains:
-            // username + password + host + database
+            // IMPORTANT:
+            // DATABASE_URL already contains username/password.
             return DriverManager.getConnection(databaseUrl);
         }
 
-        // Local PostgreSQL settings
-        String host = getEnvOrDefault(
-                "DB_HOST",
-                "localhost"
-        );
-
-        String port = getEnvOrDefault(
-                "DB_PORT",
-                "5432"
-        );
-
-        String database = getEnvOrDefault(
-                "DB_NAME",
-                "tour_db"
-        );
-
-        String username = getEnvOrDefault(
-                "DB_USER",
-                "postgres"
-        );
-
-        String password = getEnvOrDefault(
-                "DB_PASSWORD",
-                ""
-        );
+        // Local PostgreSQL fallback
+        String host = getEnvOrDefault("DB_HOST", "localhost");
+        String port = getEnvOrDefault("DB_PORT", "5432");
+        String database = getEnvOrDefault("DB_NAME", "tour_db");
+        String username = getEnvOrDefault("DB_USER", "postgres");
+        String password = getEnvOrDefault("DB_PASSWORD", "");
 
         String jdbcUrl =
                 "jdbc:postgresql://"
