@@ -11,52 +11,171 @@ public class DBConnection {
     private static final Logger LOGGER =
             Logger.getLogger(DBConnection.class.getName());
 
+    // Initialize PostgreSQL JDBC Driver
     static {
         try {
             Class.forName("org.postgresql.Driver");
+
+            LOGGER.info(
+                    "PostgreSQL JDBC Driver initialized successfully."
+            );
+
         } catch (ClassNotFoundException e) {
+
             LOGGER.log(
                     Level.SEVERE,
-                    "PostgreSQL JDBC Driver not found!",
+                    "PostgreSQL JDBC Driver not found in classpath!",
                     e
             );
         }
     }
 
+
+    /**
+     * Creates PostgreSQL database connection.
+     *
+     * Render:
+     * DATABASE_URL
+     *
+     * Local:
+     * DB_HOST
+     * DB_PORT
+     * DB_NAME
+     * DB_USER
+     * DB_PASSWORD
+     */
     public static Connection getConnection() throws SQLException {
 
-        // Render PostgreSQL connection
+        // =========================================================
+        // 1. RENDER POSTGRESQL CONNECTION
+        // =========================================================
+
         String databaseUrl = getEnv("DATABASE_URL");
 
         if (databaseUrl != null && !databaseUrl.trim().isEmpty()) {
 
             databaseUrl = databaseUrl.trim();
 
-            // Render gives postgres:// or postgresql://
-            // Convert it to JDBC format.
-            if (databaseUrl.startsWith("postgres://")) {
-                databaseUrl = databaseUrl.replaceFirst(
-                        "^postgres://",
-                        "jdbc:postgresql://"
-                );
-            } else if (databaseUrl.startsWith("postgresql://")) {
-                databaseUrl = databaseUrl.replaceFirst(
-                        "^postgresql://",
-                        "jdbc:postgresql://"
+            /*
+             * Render URL format:
+             *
+             * postgresql://username:password@host/database
+             *
+             * Convert it to:
+             *
+             * jdbc:postgresql://host:5432/database
+             */
+
+            String url = databaseUrl
+                    .replaceFirst("^postgresql://", "")
+                    .replaceFirst("^postgres://", "");
+
+            int atIndex = url.lastIndexOf("@");
+            int slashIndex = url.indexOf("/", atIndex);
+
+            if (atIndex == -1 || slashIndex == -1) {
+
+                throw new SQLException(
+                        "Invalid DATABASE_URL format."
                 );
             }
 
-            // IMPORTANT:
-            // DATABASE_URL already contains username/password.
-            return DriverManager.getConnection(databaseUrl);
+            String credentials = url.substring(
+                    0,
+                    atIndex
+            );
+
+            String host = url.substring(
+                    atIndex + 1,
+                    slashIndex
+            );
+
+            String database = url.substring(
+                    slashIndex + 1
+            );
+
+            int colonIndex = credentials.indexOf(":");
+
+            if (colonIndex == -1) {
+
+                throw new SQLException(
+                        "Invalid DATABASE_URL credentials format."
+                );
+            }
+
+            String username = credentials.substring(
+                    0,
+                    colonIndex
+            );
+
+            String password = credentials.substring(
+                    colonIndex + 1
+            );
+
+            /*
+             * If Render URL already contains a port,
+             * don't add another one.
+             */
+            String jdbcUrl;
+
+            if (host.contains(":")) {
+
+                jdbcUrl =
+                        "jdbc:postgresql://"
+                                + host
+                                + "/"
+                                + database;
+
+            } else {
+
+                jdbcUrl =
+                        "jdbc:postgresql://"
+                                + host
+                                + ":5432/"
+                                + database;
+            }
+
+            LOGGER.info(
+                    "Connecting to PostgreSQL database: "
+                            + database
+            );
+
+            return DriverManager.getConnection(
+                    jdbcUrl,
+                    username,
+                    password
+            );
         }
 
-        // Local PostgreSQL fallback
-        String host = getEnvOrDefault("DB_HOST", "localhost");
-        String port = getEnvOrDefault("DB_PORT", "5432");
-        String database = getEnvOrDefault("DB_NAME", "tour_db");
-        String username = getEnvOrDefault("DB_USER", "postgres");
-        String password = getEnvOrDefault("DB_PASSWORD", "");
+
+        // =========================================================
+        // 2. LOCAL POSTGRESQL CONNECTION
+        // =========================================================
+
+        String host = getEnvOrDefault(
+                "DB_HOST",
+                "localhost"
+        );
+
+        String port = getEnvOrDefault(
+                "DB_PORT",
+                "5432"
+        );
+
+        String database = getEnvOrDefault(
+                "DB_NAME",
+                "tour_db"
+        );
+
+        String username = getEnvOrDefault(
+                "DB_USER",
+                "postgres"
+        );
+
+        String password = getEnvOrDefault(
+                "DB_PASSWORD",
+                ""
+        );
 
         String jdbcUrl =
                 "jdbc:postgresql://"
@@ -66,6 +185,11 @@ public class DBConnection {
                         + "/"
                         + database;
 
+        LOGGER.info(
+                "Connecting to local PostgreSQL database: "
+                        + database
+        );
+
         return DriverManager.getConnection(
                 jdbcUrl,
                 username,
@@ -73,6 +197,11 @@ public class DBConnection {
         );
     }
 
+
+    /**
+     * Existing project compatibility method.
+     * Called by AppContextListener.
+     */
     public static void initWebApp(String applicationName) {
 
         System.out.println(
@@ -81,7 +210,10 @@ public class DBConnection {
         );
 
         try {
-            Class.forName("org.postgresql.Driver");
+
+            Class.forName(
+                    "org.postgresql.Driver"
+            );
 
             System.out.println(
                     "PostgreSQL JDBC Driver initialized successfully."
@@ -97,6 +229,11 @@ public class DBConnection {
         }
     }
 
+
+    /**
+     * Reads environment variable first,
+     * then Java system property.
+     */
     private static String getEnv(String key) {
 
         String value = System.getenv(key);
@@ -108,6 +245,10 @@ public class DBConnection {
         return System.getProperty(key);
     }
 
+
+    /**
+     * Gets environment variable or default value.
+     */
     private static String getEnvOrDefault(
             String key,
             String defaultValue) {
@@ -121,6 +262,10 @@ public class DBConnection {
         return value;
     }
 
+
+    /**
+     * Test database connection.
+     */
     public static void main(String[] args) {
 
         try {
@@ -138,7 +283,8 @@ public class DBConnection {
                     );
 
                     System.out.println(
-                            "Database: " + conn.getCatalog()
+                            "Database: "
+                                    + conn.getCatalog()
                     );
                 }
             }
