@@ -16,17 +16,25 @@ import java.sql.SQLException;
 
 public class LoginServlet extends HttpServlet {
 
+    @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
         String usernameOrEmail = req.getParameter("email");
         String password = req.getParameter("password");
 
+        if (usernameOrEmail == null || usernameOrEmail.trim().isEmpty() ||
+            password == null || password.trim().isEmpty()) {
+            resp.sendRedirect("login.html?error=1");
+            return;
+        }
+
+        usernameOrEmail = usernameOrEmail.trim();
         String hash = PasswordUtil.hashPassword(password);
 
-        String sql = "SELECT user_id, name, email " +
-                "FROM users " +
-                "WHERE (name=? OR email=?) AND password=?";
+        String sql = "SELECT user_id, name, email, is_admin " +
+                     "FROM users " +
+                     "WHERE (name = ? OR email = ?) AND password = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -35,29 +43,33 @@ public class LoginServlet extends HttpServlet {
             ps.setString(2, usernameOrEmail);
             ps.setString(3, hash);
 
-            ResultSet rs = ps.executeQuery();
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    HttpSession session = req.getSession(true);
 
-            if (rs.next()) {
+                    int userId = rs.getInt("user_id");
+                    String name = rs.getString("name");
+                    String email = rs.getString("email");
+                    boolean isAdmin = rs.getBoolean("is_admin");
 
-                HttpSession session = req.getSession(true);
+                    session.setAttribute("userId", userId);
+                    session.setAttribute("userName", name);
+                    session.setAttribute("email", email);
+                    session.setAttribute("isAdmin", isAdmin);
 
-                session.setAttribute("userId", rs.getInt("user_id"));
-                session.setAttribute("userName", rs.getString("name"));
-                session.setAttribute("email", rs.getString("email"));
-                session.setAttribute("isAdmin", false);
-
-                // Abhi database mein admin column nahi hai
-
-
-                resp.sendRedirect("destinations");
-
-            } else {
-
-                resp.sendRedirect("login.html?error=1");
+                    if (isAdmin) {
+                        resp.sendRedirect("admin-dashboard");
+                    } else {
+                        resp.sendRedirect("destinations");
+                    }
+                } else {
+                    resp.sendRedirect("login.html?error=1");
+                }
             }
 
         } catch (SQLException e) {
-            throw new ServletException(e);
+            e.printStackTrace();
+            throw new ServletException("Database error during login.", e);
         }
     }
 }

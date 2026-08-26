@@ -10,6 +10,7 @@ import java.util.*;
 
 public class AdminDashboardServlet extends HttpServlet {
 
+    @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
@@ -22,10 +23,10 @@ public class AdminDashboardServlet extends HttpServlet {
 
         try (Connection conn = DBConnection.getConnection()) {
 
-            // ---- Packages (columns that actually exist) ----
+            // ---- Packages ----
             List<HashMap<String, Object>> packages = new ArrayList<>();
             try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT id, title, price, duration, created_at FROM packages ORDER BY created_at DESC");
+                    "SELECT package_id AS id, title, price, duration, created_at FROM packages ORDER BY created_at DESC");
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     HashMap<String, Object> p = new HashMap<>();
@@ -42,11 +43,11 @@ public class AdminDashboardServlet extends HttpServlet {
             // ---- Bookings ----
             List<HashMap<String, Object>> bookings = new ArrayList<>();
             try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT b.id, b.travelers, b.booking_date, b.total_amount, b.status, " +
+                    "SELECT b.booking_id AS id, b.travelers, b.booking_date, b.total_amount, b.status, " +
                     "b.created_at, u.name AS user_name, u.email, p.title AS pkg_title " +
                     "FROM bookings b " +
-                    "JOIN users u ON b.user_id = u.id " +
-                    "JOIN packages p ON b.package_id = p.id " +
+                    "JOIN users u ON b.user_id = u.user_id " +
+                    "JOIN packages p ON b.package_id = p.package_id " +
                     "ORDER BY b.created_at DESC LIMIT 50");
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -68,7 +69,7 @@ public class AdminDashboardServlet extends HttpServlet {
             // ---- Users ----
             List<HashMap<String, Object>> users = new ArrayList<>();
             try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT id, name, email, phone, is_admin, created_at FROM users ORDER BY created_at DESC");
+                    "SELECT user_id AS id, name, email, phone, is_admin, created_at FROM users ORDER BY created_at DESC");
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     HashMap<String, Object> u = new HashMap<>();
@@ -85,13 +86,12 @@ public class AdminDashboardServlet extends HttpServlet {
 
             // ---- Reviews ----
             List<HashMap<String, Object>> reviews = new ArrayList<>();
-            // reviews table may not exist yet — catch gracefully
             try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT r.id, r.rating, r.comment, r.created_at, " +
+                    "SELECT r.review_id AS id, r.rating, r.comment, r.created_at, " +
                     "u.name AS user_name, p.title AS pkg_title " +
                     "FROM reviews r " +
-                    "JOIN users u ON r.user_id = u.id " +
-                    "JOIN packages p ON r.package_id = p.id " +
+                    "JOIN users u ON r.user_id = u.user_id " +
+                    "JOIN packages p ON r.package_id = p.package_id " +
                     "ORDER BY r.created_at DESC LIMIT 30");
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -105,14 +105,14 @@ public class AdminDashboardServlet extends HttpServlet {
                     reviews.add(rv);
                 }
             } catch (SQLException ex) {
-                // reviews table may not exist — ignore, show empty list
+                // Table might be empty or initializing
             }
             req.setAttribute("reviews", reviews);
 
-            // ---- Contact messages — table name is 'contacts' ----
+            // ---- Contact messages ----
             List<HashMap<String, Object>> contacts = new ArrayList<>();
             try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT id, name, email, subject, message, created_at " +
+                    "SELECT contact_id AS id, name, email, subject, message, created_at " +
                     "FROM contacts ORDER BY created_at DESC LIMIT 20");
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -125,6 +125,8 @@ public class AdminDashboardServlet extends HttpServlet {
                     c.put("created_at", rs.getTimestamp("created_at"));
                     contacts.add(c);
                 }
+            } catch (SQLException ex) {
+                // Table might be empty or initializing
             }
             req.setAttribute("contacts", contacts);
 
@@ -163,7 +165,7 @@ public class AdminDashboardServlet extends HttpServlet {
                     "FROM bookings " +
                     "WHERE status != 'cancelled' " +
                     "AND created_at >= DATE_SUB(NOW(), INTERVAL 6 MONTH) " +
-                    "GROUP BY DATE_FORMAT(created_at,'%Y-%m') " +
+                    "GROUP BY DATE_FORMAT(created_at,'%Y-%m'), DATE_FORMAT(created_at,'%b %Y') " +
                     "ORDER BY MIN(created_at)");
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -175,17 +177,19 @@ public class AdminDashboardServlet extends HttpServlet {
             req.setAttribute("chartRevenues", chartRevenues);
 
         } catch (SQLException e) {
-            throw new ServletException(e);
+            e.printStackTrace();
+            throw new ServletException("Database error in AdminDashboard", e);
         }
 
         req.getRequestDispatcher("admin-dashboard.jsp").forward(req, resp);
     }
 
+    @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
         HttpSession s = req.getSession(false);
-        if (s == null || !(Boolean) s.getAttribute("isAdmin")) {
+        if (s == null || s.getAttribute("isAdmin") == null || !(Boolean) s.getAttribute("isAdmin")) {
             resp.sendRedirect("login.html");
             return;
         }
@@ -196,11 +200,12 @@ public class AdminDashboardServlet extends HttpServlet {
             int pid = Integer.parseInt(req.getParameter("package_id"));
             try (Connection conn = DBConnection.getConnection();
                  PreparedStatement ps = conn.prepareStatement(
-                         "DELETE FROM packages WHERE id = ?")) {
+                         "DELETE FROM packages WHERE package_id = ?")) {
                 ps.setInt(1, pid);
                 ps.executeUpdate();
             } catch (SQLException e) {
-                throw new ServletException(e);
+                e.printStackTrace();
+                throw new ServletException("Failed to delete package.", e);
             }
 
         } else if ("update_booking_status".equals(action)) {
@@ -208,12 +213,13 @@ public class AdminDashboardServlet extends HttpServlet {
             String st = req.getParameter("status");
             try (Connection conn = DBConnection.getConnection();
                  PreparedStatement ps = conn.prepareStatement(
-                         "UPDATE bookings SET status = ? WHERE id = ?")) {
+                         "UPDATE bookings SET status = ? WHERE booking_id = ?")) {
                 ps.setString(1, st);
                 ps.setInt(2, bid);
                 ps.executeUpdate();
             } catch (SQLException e) {
-                throw new ServletException(e);
+                e.printStackTrace();
+                throw new ServletException("Failed to update booking status.", e);
             }
         }
 

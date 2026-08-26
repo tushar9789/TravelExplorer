@@ -586,7 +586,4 @@ travelersInput.addEventListener('input', function(){
 </script>
 
 </body>
-
 </html>
-:::
-

@@ -8,14 +8,20 @@
     <display-name>Travel &amp; Tourism Management System</display-name>
 
     <session-config>
-        <session-timeout>30</session-timeout>
+        <session-timeout>60</session-timeout>
     </session-config>
 
-    <!-- Welcome file -->
+    <!-- Welcome file list -->
     <welcome-file-list>
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>
 
+    <!-- Application Lifecycle Listener for DB Schema Init -->
+    <listener>
+        <listener-class>com.mycompany.tourism.utils.AppContextListener</listener-class>
+    </listener>
+
+    <!-- Servlets -->
     <servlet>
         <servlet-name>LoginServlet</servlet-name>
         <servlet-class>com.mycompany.tourism.servlets.LoginServlet</servlet-class>
@@ -124,7 +130,6 @@
         <url-pattern>/process-payment</url-pattern>
     </servlet-mapping>
 
-    <!-- NEW SERVLETS -->
     <servlet>
         <servlet-name>ReviewServlet</servlet-name>
         <servlet-class>com.mycompany.tourism.servlets.ReviewServlet</servlet-class>
