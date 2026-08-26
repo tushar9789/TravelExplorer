@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <Context>
+
     <Resource name="jdbc/tourismDB"
               auth="Container"
               type="javax.sql.DataSource"
-              maxActive="100"
-              maxIdle="30"
-              maxWait="10000"
-              username="root"
-              password=""
-              driverClassName="com.mysql.cj.jdbc.Driver"
-              url="jdbc:mysql://localhost:3306/tour_db?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=UTC"/>
+
+              maxTotal="20"
+              maxIdle="10"
+              maxWaitMillis="10000"
+
+              username="${DB_USER}"
+              password="${DB_PASSWORD}"
+
+              driverClassName="org.postgresql.Driver"
+
+              url="jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}"/>
+
 </Context>
