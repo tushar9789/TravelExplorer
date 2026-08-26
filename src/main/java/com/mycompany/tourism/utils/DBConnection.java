@@ -17,7 +17,7 @@ public class DBConnection {
         } catch (ClassNotFoundException e) {
             LOGGER.log(
                     Level.SEVERE,
-                    "PostgreSQL JDBC Driver not found in classpath!",
+                    "PostgreSQL JDBC Driver not found!",
                     e
             );
         }
@@ -25,10 +25,12 @@ public class DBConnection {
 
     public static Connection getConnection() throws SQLException {
 
+        // Render DATABASE_URL
         String databaseUrl = getEnv("DATABASE_URL");
 
         if (databaseUrl != null && !databaseUrl.trim().isEmpty()) {
 
+            // Render gives postgres:// or postgresql://
             if (databaseUrl.startsWith("postgres://")) {
                 databaseUrl = databaseUrl.replaceFirst(
                         "^postgres://",
@@ -41,20 +43,12 @@ public class DBConnection {
                 );
             }
 
-            String username = getEnv("DB_USER");
-            String password = getEnv("DB_PASSWORD");
-
-            if (username != null && password != null) {
-                return DriverManager.getConnection(
-                        databaseUrl,
-                        username,
-                        password
-                );
-            }
-
+            // DATABASE_URL already contains:
+            // username + password + host + database
             return DriverManager.getConnection(databaseUrl);
         }
 
+        // Local PostgreSQL settings
         String host = getEnvOrDefault(
                 "DB_HOST",
                 "localhost"
@@ -95,13 +89,6 @@ public class DBConnection {
         );
     }
 
-
-    /*
-     * Existing project compatibility method.
-     *
-     * AppContextListener.java calls this method
-     * when the web application starts.
-     */
     public static void initWebApp(String applicationName) {
 
         System.out.println(
@@ -126,7 +113,6 @@ public class DBConnection {
         }
     }
 
-
     private static String getEnv(String key) {
 
         String value = System.getenv(key);
@@ -137,7 +123,6 @@ public class DBConnection {
 
         return System.getProperty(key);
     }
-
 
     private static String getEnvOrDefault(
             String key,
@@ -151,7 +136,6 @@ public class DBConnection {
 
         return value;
     }
-
 
     public static void main(String[] args) {
 
