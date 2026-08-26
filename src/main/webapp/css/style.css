@@ -1717,3 +1717,416 @@ body.admin-body { margin-top: var(--header-h); }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
 }
+/* ================================================================
+   EXTRA MOBILE RESPONSIVE FIXES
+================================================================ */
+
+@media (max-width: 900px) {
+
+  /* Header */
+  .header-content {
+    padding: 0 16px;
+  }
+
+  .logo {
+    font-size: 1.25rem;
+  }
+
+  .theme-toggle {
+    margin-left: auto;
+    margin-right: 8px;
+  }
+
+  nav {
+    max-height: calc(100vh - var(--header-h));
+    overflow-y: auto;
+  }
+
+  /* Hero */
+  .hero {
+    min-height: auto;
+    padding: 90px 0 50px;
+  }
+
+  .hero-content {
+    padding: 50px 0 40px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 9vw, 3.2rem);
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
+    margin-bottom: 28px;
+  }
+
+  /* Search box */
+  .hero-search {
+    width: 100%;
+    margin-bottom: 35px;
+  }
+
+  .search-box {
+    border-radius: 18px;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+  }
+
+  .search-box input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .btn-search {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 20px;
+  }
+
+  /* Hero stats */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 16px;
+  }
+
+  .stat h3 {
+    font-size: 1.6rem;
+  }
+
+  /* Container */
+  .container {
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* Sections */
+  section {
+    padding: 55px 0;
+  }
+
+  .section-header {
+    margin-bottom: 35px;
+  }
+
+  .section-header h2 {
+    font-size: 1.9rem;
+  }
+
+  .section-header p {
+    font-size: 0.92rem;
+  }
+
+  /* Cards */
+  .cards,
+  .packages,
+  .features-grid,
+  .contact-grid,
+  .locations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-image {
+    height: 200px;
+  }
+
+  .package-card img {
+    height: 210px;
+  }
+
+  /* Buttons */
+  .btn {
+    max-width: 100%;
+  }
+
+  /* Forms */
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Auth */
+  .auth-container {
+    padding: calc(var(--header-h) + 25px) 16px 40px;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Contact */
+  .contact-hero {
+    padding: calc(var(--header-h) + 40px) 16px 40px;
+  }
+
+  .contact-form-card {
+    width: 100%;
+  }
+
+  /* Filter */
+  .filter-bar {
+    padding: 18px 16px;
+  }
+
+  .filter-bar form {
+    width: 100%;
+  }
+
+  .filter-bar .fg {
+    width: 100%;
+    min-width: 100%;
+  }
+
+  .filter-bar button.btn,
+  .filter-bar a.clear-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Booking */
+  .booking-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* Tables - horizontal scroll */
+  .table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-container table,
+  .data-table {
+    min-width: 700px;
+  }
+
+  /* Footer */
+  footer {
+    padding: 45px 0 22px;
+  }
+
+  .footer-content {
+    gap: 30px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  /* Admin */
+  .admin-main {
+    padding: 20px 16px;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stat-card {
+    padding: 16px 14px;
+    gap: 10px;
+  }
+
+  .stat-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 1rem;
+  }
+
+  .stat-info h3 {
+    font-size: 1.3rem;
+  }
+
+  .panel {
+    padding: 18px 14px;
+    overflow-x: auto;
+  }
+
+  /* Modal */
+  .modal-box {
+    width: calc(100% - 30px);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
+
+/* ================================================================
+   SMALL MOBILE DEVICES
+================================================================ */
+
+@media (max-width: 480px) {
+
+  .logo {
+    font-size: 1.1rem;
+  }
+
+  .logo i {
+    font-size: 1.25rem;
+  }
+
+  .theme-toggle-track {
+    width: 42px;
+    height: 24px;
+  }
+
+  .theme-toggle-thumb {
+    width: 18px;
+    height: 18px;
+  }
+
+  [data-theme="light"] .theme-toggle-thumb {
+    transform: translateX(18px);
+  }
+
+  .hero {
+    padding-top: 80px;
+  }
+
+  .hero-content {
+    padding-top: 35px;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.68rem;
+    padding: 5px 11px;
+  }
+
+  .hero h1 {
+    font-size: 2.15rem;
+    line-height: 1.15;
+  }
+
+  .hero-subtitle {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .hero-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 12px;
+  }
+
+  .stat h3 {
+    font-size: 1.4rem;
+  }
+
+  .stat p {
+    font-size: 0.68rem;
+  }
+
+  .section-header h2 {
+    font-size: 1.65rem;
+  }
+
+  .card-content,
+  .package-content {
+    padding: 18px;
+  }
+
+  .card-footer {
+    gap: 10px;
+  }
+
+  .btn-card {
+    padding: 7px 12px;
+    font-size: 0.75rem;
+  }
+
+  .auth-card {
+    padding: 25px 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .auth-header h2 {
+    font-size: 1.6rem;
+  }
+
+  .contact-form-card {
+    padding: 24px 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .contact-form-card h3 {
+    font-size: 1.35rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    width: 100%;
+  }
+
+  .modal-btns {
+    flex-direction: column;
+  }
+
+  .modal-submit,
+  .modal-cancel-btn {
+    width: 100%;
+  }
+}
+
+
+/* ================================================================
+   PREVENT HORIZONTAL OVERFLOW
+================================================================ */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+
+/* ================================================================
+   MOBILE TOUCH IMPROVEMENTS
+================================================================ */
+
+@media (max-width: 768px) {
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  .btn,
+  .btn-card,
+  .btn-auth,
+  .btn-contact {
+    min-height: 44px;
+  }
+
+  .sidebar a,
+  nav a {
+    min-height: 44px;
+  }
+}
